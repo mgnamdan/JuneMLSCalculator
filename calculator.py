@@ -25,38 +25,69 @@ def powerOf(numOne, numTwo):
     
 
 
-def verifyNum(number):
-    if len(number) == 0:
-        return False
-    decimalUsed = False
-    for x in range(len(number)):
-        if number[x] in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]:
-            continue
-        elif number[x] == ".":
-            if decimalUsed:
-                return False
-            else:
-                decimalUsed = True
+def tokenize(operations, equation, lastResult=""):
+    num = lastResult
+    tokens = []
+    for char in equation:
+        if char in operations.keys():
+            tokens.append(num)
+            tokens.append(char)
+            num = ""
+        elif char in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."]:
+            num += char
         else:
-            return False
-    return True
+            continue
+    tokens.append(num)
+    return tokens
+
+
+def evaluate(operations, tokensIn):
+    tokens = tokensIn
+    for operator in operations.keys():
+        newTokens = [tokens[0]]
+        for idx in range(1, len(tokens), 2):
+            op = tokens[idx]
+            right = tokens[idx + 1]
+            if op == operator:
+                left = newTokens.pop()
+                result = operations[op](left, right)
+                newTokens.append(result)
+            else:
+                newTokens.append(op)
+                newTokens.append(right)
+        tokens = newTokens
+    return tokens.pop()
+
+
+def printEq(tokens):
+    equation = ""
+    for idx in range(len(tokens)):
+        if idx == len(tokens) - 1:
+            equation += tokens[idx]
+        else:
+            equation += f"{tokens[idx]} "
+    return equation
+
+
+def loadResult():
+    try:
+        with open("calcSave.txt", "r") as file:
+            result = file.read()
+    except FileNotFoundError:
+        result = ""
+    return result
+
+
+def saveResult(result):
+    with open("calcSave.txt", "w") as file:
+        file.write(result)
+
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # MAIN FUNCTION DEFINITION
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 def main():
-    # 1. Deciding to use the last result
-    #   -> Check for result, prompt based on check
-    # 2. Get the first number
-    #   -> Don't use last result: get number
-    #   -> Do use: set result
-    # 3. Get the operation -> prompt
-    # 4. Get the second number -> prompt
-    # 5. Calculate and return result
-    # 6. Prompt another calculation
-    
     appOn = True
-    result = ""
 
     operations = {"^": powerOf,
                   "*": multiply,
@@ -66,8 +97,7 @@ def main():
 
 
     while appOn:
-        # For any pass after the first, determine if user wants to use the last result or start fresh;
-        # Loop keeps calculator locked in state until a valid input is given
+        result = loadResult()
         useLastResult = False
         if result != "" and result != "Error":
             validUseLast = False
@@ -83,47 +113,20 @@ def main():
                 else:
                     print("Invalid choice - choose again")
 
-        # If not continuing with last result, take input from user and verify a number (whole or decimal) was given
-        if useLastResult == False:
-            validFirstNum = False
-            if not validFirstNum:
-                print("")
-                print("Enter a number: ")
-                result = input(" --> ")
-                if verifyNum(result):
-                    validFirstNum = True
-                else:
-                    print("Invalid number - choose again!")
+        print("")
+        print("Enter an equation:")
+        eqIn = input(" --> ")
 
-        # Set the first number to be used in operation as whatever is currently stored under 'result'
-        firstNum = result
+        if useLastResult:
+            tokens = tokenize(operations, eqIn, result)
+        else:
+            tokens = tokenize(operations, eqIn)
 
-        # Take input from user to determine operation and verify valid input was given
-        validOperation = False
-        while not validOperation:
-            print("")
-            print("Enter an operation: (+, -, *, /)")
-            operator = input(" --> ")
-
-            if operator in operations.keys():
-                validOperation = True
-            else:
-                print("Invalid operatior - try again!")
-
-        # Take input from user to determine second number in operation and verify a number (whole or decimal) was given
-        validSecondNum = False
-        while not validSecondNum:
-            print("")
-            print("Enter another number:")
-            otherNum = input(" --> ")
-            if verifyNum(otherNum):
-                validSecondNum = True
-            else:
-                print("Invalid number - choose again!")
-
-        # Determine and print result
-        result = operations[operator](result, otherNum)
-        print(f"{firstNum} {operator} {otherNum} = {result}")
+        result = evaluate(operations, tokens)
+        saveResult(result)
+        
+        print("")
+        print(f"{printEq(tokens)} = {result}")
 
         # Determine if user wants to perform another operation
         validNextChoice = False
