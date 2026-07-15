@@ -66,8 +66,10 @@ def main():
 
 
     while appOn:
+        # For any pass after the first, determine if user wants to use the last result or start fresh;
+        # Loop keeps calculator locked in state until a valid input is given
         useLastResult = False
-        if result != "" or result == "Error":
+        if result != "" and result != "Error":
             validUseLast = False
             while not validUseLast:
                 print("")
@@ -81,6 +83,7 @@ def main():
                 else:
                     print("Invalid choice - choose again")
 
+        # If not continuing with last result, take input from user and verify a number (whole or decimal) was given
         if useLastResult == False:
             validFirstNum = False
             if not validFirstNum:
@@ -92,8 +95,10 @@ def main():
                 else:
                     print("Invalid number - choose again!")
 
+        # Set the first number to be used in operation as whatever is currently stored under 'result'
         firstNum = result
 
+        # Take input from user to determine operation and verify valid input was given
         validOperation = False
         while not validOperation:
             print("")
@@ -105,6 +110,7 @@ def main():
             else:
                 print("Invalid operatior - try again!")
 
+        # Take input from user to determine second number in operation and verify a number (whole or decimal) was given
         validSecondNum = False
         while not validSecondNum:
             print("")
@@ -115,9 +121,11 @@ def main():
             else:
                 print("Invalid number - choose again!")
 
+        # Determine and print result
         result = operations[operator](result, otherNum)
         print(f"{firstNum} {operator} {otherNum} = {result}")
 
+        # Determine if user wants to perform another operation
         validNextChoice = False
         while not validNextChoice:
             print("")
